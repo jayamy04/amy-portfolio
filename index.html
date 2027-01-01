@@ -359,7 +359,7 @@ function eyes_(g,o){const q=o.q,[hi,mid,lo]=IRIS[q.iris||'amber'],op=o.o_*(blink
 // every section is a box
 const earBox=(x,y,w,h)=>{const p=new Path2D();p.rect(x,y,w,h);return p};
 // the first screen: words, her photo, and where she has worked
-function GRID(){const E=0,M=W<560?10:16,G=M,y=M,h=H-y;if(W>=NARROW){const cw=clamp(W*.345,300,560),ph_=(h-G)*0.54,x=W-M-cw;const a=[x,y,cw,ph_],b=[x,y+ph_+G,cw,h-G-ph_];return{M,E,G,t:[M,y,W-M*2-cw-16,h],p:0?[x,y+b[3]+G,cw,ph_]:a,e:0?[x,y,cw,b[3]]:b}}const bh=Math.min(h*.36,W*.62),g=10,cw=(W-M*2-g)/2;return{M,E,G,t:[M,y,W-M*2,h-G-bh],p:[M,y+h-bh,cw,bh],e:[M+cw+g,y+h-bh,cw,bh]}}
+function GRID(){const E=0,M=0,G=0,y=0,h=H;if(W>=NARROW){const cw=clamp(W*.345,300,560),ph_=(h-G)*0.54,x=W-M-cw;const a=[x,y,cw,ph_],b=[x,y+ph_+G,cw,h-G-ph_];return{M,E,G,t:[0,y,W-cw,h],p:0?[x,y+b[3]+G,cw,ph_]:a,e:0?[x,y,cw,b[3]]:b}}const bh=Math.min(h*.36,W*.62),g=0,cw=(W-M*2-g)/2;return{M,E,G,t:[M,y,W-M*2,h-G-bh],p:[M,y+h-bh,cw,bh],e:[M+cw+g,y+h-bh,cw,bh]}}
 const WORK_=[["Associate UX Researcher", "Material", "2026"], ["Graduate Researcher", "UW Inclusive Design Lab", "2025"], ["Innovation Designer Intern", "IBM", "2023"], ["UX Designer and Front-end Engineer", "SchedGo", "2021"]];
 function past(c,[x,y,w,h]){const ph=W<NARROW,pd=ph?16:clamp(w*.065,22,36);c.save();c.textBaseline='alphabetic';try{c.letterSpacing='0px'}catch(e){}c.fillStyle=C0.ink;const hz=ph?Math.min(18,w*.105):clamp(w*.052,20,28);
  if('list'==='list'||ph){c.textAlign='left';c.font=`400 ${hz}px ${SERIF}`;const top=y+pd+hz*.62;c.fillText('Experience',x+pd,top);const y0=top+hz*.55,rh=(y+h-pd*.75-y0)/4;let z=ph?Math.min(15,w*.088):clamp(w*.034,14,18.5);
