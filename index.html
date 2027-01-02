@@ -834,7 +834,7 @@ let EV=8,RX=1,RT=0;const SPOT={},NRC={};
 const spotK=(c,k,x=0,y=0)=>{const m=c.getTransform();SPOT[k]={m,x,y}};
 // how near the cursor is to each cat, 0 to 1
 function near_(dt){if(SHOW>0){SHOW-=dt;dirty=true}if(!still)RT+=dt;const has=hand.px!=null||puff.on,hx=puff.on?hand.x:hand.px,hy=puff.on?hand.y:hand.py;for(const P of PETS){if(!P.bb){let a=1e9,b=-1,c=1e9;for(let j=0;j<P.mh;j++)for(let i=0;i<P.mw;i++)if(P.m[(j*P.mw+i)*4+3]>60&&j*P.q<P.up-4){a=Math.min(a,i);b=Math.max(b,i);c=Math.min(c,j)}P.bb=b<0?[0,0,0]:[a*P.q,b*P.q,c*P.q-P.up]}
-  const[a,b,c]=P.bb;let t=0;if(has&&b){const dx=Math.max(a-hx,0,hx-b),dy=Math.max(P.y+c-hy,0,hy-P.y);t=clamp(1.25-Math.hypot(dx,dy)/110,0,1)}if(P.id==='about'&&SHOW>0)t=1;const n=NRC[P.id]??0;if(Math.abs(t-n)>.003){NRC[P.id]=n+(t-n)*(still?1:1-Math.exp(-(RX===6?9:7)*dt));dirty=true}else NRC[P.id]=t;if(NRC[P.id]>.01&&RX)dirty=true}}
+  const[a,b,c]=P.bb;let t=0;if(has&&b){const dx=Math.max(a-hx,0,hx-b),dy=Math.max(P.y+c-hy,0,hy-P.y);t=clamp(1.25-Math.hypot(dx,dy)/110,0,1)}if(P.id==='contact'&&SHOW>0)t=1;const n=NRC[P.id]??0;if(Math.abs(t-n)>.003){NRC[P.id]=n+(t-n)*(still?1:1-Math.exp(-(RX===6?9:7)*dt));dirty=true}else NRC[P.id]=t;if(NRC[P.id]>.01&&RX)dirty=true}}
 const memeOf=id=>RX===1?({about:0,work:0,resume:7,contact:AN?0:3})[id]:RX;
 function move_(g,x,y,h,n,m){if(n<.004||still&&m!==2)return;const t=RT;g.translate(x,y);if(m===2){g.scale(1-.10*n,1+.42*n)}if(m===3)g.scale(1+.012*n*Math.sin(t*26),1-.014*n*Math.sin(t*26));if(m===4){g.transform(1,0,.13*n*Math.sin(t*6.2),1,0,0);g.scale(1+.02*n*Math.cos(t*12.4),1-.035*n*Math.cos(t*12.4))}if(m===6)g.translate(0,n*h*.70);if(m===7){const w=Math.sin(t*17);g.transform(1,0,.06*n*w,1,0,0);g.translate(w*5*n,0);g.scale(1+.03*n,1-.05*n)}g.translate(-x,-y)}
 const moveP=(g,P)=>{const b=P.bb;if(P.id==='contact'&&b&&b[1])moveC(g,P,NRC.contact||0);if(RX&&b&&b[1])move_(g,(b[0]+b[1])/2,P.y+2,-b[2],(NRC[P.id]||0)*(memeOf(P.id)===2&&P.id==='contact'?.34:1),memeOf(P.id))};
@@ -943,16 +943,24 @@ function moveC(g,P,n){if(!AN||n<.02||still)return;const b=P.bb,x=(b[0]+b[1])/2,y
  if(AN===1){const q=bell(t,0,.5,.62,.72);go(1,1,Math.sin(RT*60)*2.6*q*n,0)}
  if(AN===3){const q=bell(t,.1,.7,.78,.95),e=bell(t,.85,1,1.5,1.8);go(1+.035*q-.01*e,1+.07*q-.05*e)}
  if(AN===4){const q=bell(t,.2,1.9,2.9,3.8);go(1+.03*q,1+.09*q)}
+ if(AN===8&&DV>6&&DRINK>.02&&DRINK<.995){const q=Math.pow(Math.max(0,Math.sin(EC*8)),1.5)*n;go(1+.022*q,1-.045*q)}
  if(AN===5)go(1,1+.012*Math.sin(RT*6.2)*n);
  if(AN===6)go(1+.01*Math.sin(RT*70)*n,1+.02*Math.sin(RT*53)*n,Math.sin(RT*64)*3.2*n,-Math.abs(Math.sin(RT*31))*2.5*n);
  if(AN===7){const h=t<.34?Math.sin(t/.34*Math.PI):0,q=bell(t,.33,.40,.42,.56);go(1+.03*q,1-.07*q,0,-h*15*n)}}
+let DV=8;
+// what comes off the cat's back, flat and in the label's own colors. It starts behind the label, so it rises out of it
+function offBack(g,on){if(!on||DV<3||DV===7)return;const CR='#fff3da',RED='#d42a2a',t=still?.9:EC,pop=(x,y,R,u)=>{g.strokeStyle=CR;g.lineWidth=3.6;g.lineCap='round';for(let j=0;j<6;j++){const a=j*Math.PI/3+.3,d=R*(.75+.55*u),l=R*.42*(1-u);g.beginPath();g.moveTo(x+Math.cos(a)*d,y+Math.sin(a)*d);g.lineTo(x+Math.cos(a)*(d+l),y+Math.sin(a)*(d+l));g.stroke()}},ball=(x,y,R)=>{g.fillStyle=CR;g.beginPath();g.arc(x,y,R,0,7);g.fill();g.strokeStyle=RED;g.lineWidth=Math.max(2,R*.15);g.lineCap='round';g.beginPath();g.arc(x,y,R*.62,3.5,4.5);g.stroke()};
+ if(DV===3||DV===8)for(let i=0;i<4;i++){const T_=2.3,c=t-i*.58;if(c<0)continue;const u=(c%T_)/T_,x=[28,78,52,98][i]+Math.sin(c*2+i)*3,R=[9,12,7.5,8.5][i],q=Math.min(1,u/.82),y=-88-(44+[0,8,14,-4][i])*(1-(1-q)**2);u<.82?ball(x,y,R):pop(x,y,R,(u-.82)/.18)}
+ if(DV===4)for(let i=0;i<4;i++){const T_=2.8,c=t-i*.7;if(c<0)continue;const u=(c%T_)/T_,x=[22,74,48,100][i],k=[.72,.9,.62,.7][i]*(u>.8?1-((u-.8)/.2)**2:1);g.save();g.translate(x+Math.sin(u*7+i)*5,-84-60*(1-(1-u)**1.6));g.rotate(Math.sin(u*6+i*2)*.28);g.scale(k,k);g.fillStyle=RED;g.fill(PADS);g.restore()}
+ if(DV===5){const f=ease((1-DRINK)*1.15);g.fillStyle=CR;for(const[x,y,R]of[[-2,-84,11],[13,-91,13],[30,-97,14],[48,-99,15.5],[66,-98,14],[84,-94,14.5],[101,-87,12],[114,-80,10],[39,-108,10.5],[59,-109,11],[77,-104,9]]){const z=f*(1+.05*Math.sin(t*3+x));g.beginPath();g.arc(x,y+16*(1-f),Math.max(.01,R*z),0,7);g.fill()}}
+ if(DV===6){const T_=2.9,u=(t%T_)/T_,q=Math.min(1,u/.84),R=31*(1-(1-q)**2)*(1+.02*Math.sin(t*9)),x=54,y=-98-R*.74;if(u<.84)ball(x,y,Math.max(.01,R));else pop(x,-98-31*.74,31,(u-.84)/.16)}}
 function cokeLive(g,o,n){if(!LU)return;const on=n>.35,t=on?beat():0,N=(a,b)=>on?bell(t,...a)*(b??1):0;
- g.save();let rise=0;if(on&&(AN===2||AN===6||AN===8))rise=(still?1:EC)*(AN===6?7:2.6)+.001;BAND(g,LU,CV,rise,n);g.restore();
- if((AN===2||AN===8)&&on)for(let i=0;i<8;i++){const u=((still?.4:EC)*.55+i/8)%1;ringC(g,4+((i*47)%104)+Math.sin(u*6+i)*5,-106-u*44,2.6+(i*3%4),Math.min(1,u*6)*(1-u))}
+ g.save();let rise=0;if(on&&(AN===2||AN===6||AN===8&&DV!==2&&DV<7))rise=(still?1:EC)*(AN===6?7:2.6)+.001;offBack(g,on);BAND(g,LU,CV,rise,n);g.restore();
+ if(!DV&&on)for(let i=0;i<8;i++){const u=((still?.4:EC)*.55+i/8)%1;ringC(g,4+((i*47)%104)+Math.sin(u*6+i)*5,-106-u*44,2.6+(i*3%4),Math.min(1,u*6)*(1-u))}
  let tilt=0,lv=1,cap=1;const fizz=[];
  if(AN===1&&on){tilt=Math.sin(RT*48)*.10*bell(t,0,.5,.62,.72)*(still?0:1);cap=t<.68||t>2.95;lv=1-.55*ease((t-.7)/1.1)+.55*ease((t-2.5)/.6)}
  if(AN===4&&on)lv=1-ease((t-.2)/1.7)+ease((t-3.1)/.8);
- if(AN===8){lv=ease(DRINK);if(on&&DRINK>.04&&!still)for(let i=0;i<5;i++)fizz.push(i)}
+ if(AN===8){lv=ease(DRINK);if(!DV&&on&&DRINK>.04&&!still)for(let i=0;i<5;i++)fizz.push(i)}
  if(AN===5&&n>.02)tilt=(still?.12:Math.sin(RT*3.1)*.24+Math.sin(RT*7.3)*.04)*n;
  if(AN===6)tilt=still?0:Math.sin(RT*57)*.05*n;
  if(AN===7&&on&&!still){const h=t>.08&&t<.46?Math.sin((t-.08)/.38*Math.PI):0;g.save();g.translate(0,-h*7);bottleC(g,Math.sin(t*16)*.06*(1-ease(t/.9)),1,1);g.restore()}else bottleC(g,tilt,lv,cap);
@@ -972,7 +980,7 @@ function label(c,path,[x,y],bg,ink,word,wide,flat){c.save();path();c.fillStyle=b
 function BAND(c,body,v,rise=0,n=0){const RED='#d42a2a',CR='#fff3da',X0=[0,-10,-10,-10,-10,-10][v],X1=[0,122,122,122,122,122][v],b=9,edge=(x,d)=>{c.moveTo(x+b,-130);c.quadraticCurveTo(x-b,-50,x+b,20)},path=(a,z)=>{c.beginPath();c.moveTo(a+b,-130);c.quadraticCurveTo(a-b,-50,a+b,20);c.lineTo(z+b,20);c.quadraticCurveTo(z-b,-50,z+b,-130);c.closePath()},fill=(a,z,f)=>{path(a,z);c.fillStyle=f;c.fill()},paw=(x,y,z,f)=>{c.save();c.translate(x,y);c.scale(z,z);c.fillStyle=f;c.fill(PADS);c.restore()},m=(X0+X1)/2;
  c.save();c.clip(body);
  // big bubbles are rings, little ones are dots
- const bub=(l,f)=>{for(let[x,y,z]of l){if(rise){y=((y-rise*(14+z*3)+110)%122+122)%122-112;x+=Math.sin(rise*2+y*.09+z)*2.2;const ex=Math.max(8-x,0,x-104),ey=Math.max(-66-y,0,y+26);c.globalAlpha=clamp(Math.hypot(ex,ey)/9-.35,0,1)}c.strokeStyle=c.fillStyle=f;c.lineWidth=2.6;c.beginPath();c.arc(x,y,z,0,7);z>5.5?c.stroke():c.fill()}c.globalAlpha=1};
+ const bub=(l,f)=>{for(let[x,y,z]of l){if(rise){y=((y-rise*(DV?9.5:14+z*3)+110)%122+122)%122-112;x+=Math.sin(rise*2+y*.09+z)*2.2;const ex=Math.max(8-x,0,x-104),ey=Math.max(-66-y,0,y+26);const fa=clamp(Math.hypot(ex,ey)/9-.35,0,1);if(DV){z*=fa;if(z<.5)continue}else c.globalAlpha=fa}c.strokeStyle=c.fillStyle=f;c.lineWidth=2.6;c.beginPath();c.arc(x,y,z,0,7);z>5.5?c.stroke():c.fill()}c.globalAlpha=1};
  if(v===1){fill(X0,X1,RED);bub([[6,-78,6.5],[12,-56,3.2],[2,-40,4.2],[10,-22,7],[0,-8,3],[109,-80,3.4],[103,-62,6.5],[112,-44,3.4],[104,-26,4.2],[111,-10,6.5]],CR);fill(22,90,CR);catWord(c,'cola',m,-35,57,RED,CR)}
  if(v===2){fill(X0,X1,RED);bub([[4,-74,6.5],[22,-88,4],[42,-95,3],[62,-90,6.5],[84,-94,3.4],[104,-80,7],[116,-62,3.2],[0,-50,3.4],[2,-22,7],[16,-8,3.4],[36,-10,6],[56,-4,3],[76,-10,6.5],[98,-8,3.6],[110,-24,6.5],[115,-42,3.4]],CR);c.fillStyle=CR;c.beginPath();c.ellipse(m,-49,45,26,0,0,7);c.fill();catWord(c,'cola',m,-38,66,RED,CR)}
  if(v===3){fill(X0,X1,CR);fill(X0,X0+13,RED);fill(X1-13,X1,RED);bub([[14,-78,6],[30,-92,3.2],[48,-84,4.4],[66,-94,6],[86,-84,3.4],[100,-74,5.6],[12,-58,3],[101,-52,3.2],[14,-14,4.2],[32,-12,7],[52,-16,3.2],[68,-8,5],[86,-14,7],[102,-24,3.4]],RED);catWord(c,'cola',m,-34,78,RED,CR)}
